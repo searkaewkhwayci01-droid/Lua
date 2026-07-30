@@ -1,0 +1,48 @@
+-- โหลด Rayfield Library
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- สร้างหน้าต่าง UI
+local Window = Rayfield:CreateWindow({
+   Name = "Spawn Lucky Block Script",
+   LoadingTitle = "กำลังโหลดสคริปต์...",
+   LoadingSubtitle = "by Assistant",
+   ConfigurationSaving = {
+      Enabled = false
+   },
+   Discord = {
+      Enabled = false
+   },
+   KeySystem = false
+})
+
+-- สร้าง Tab หลัก
+local MainTab = Window:CreateTab("Main", 4483362458)
+
+-- ตัวแปรควบคุมลูป
+local AutoSpawn = false
+
+-- สร้าง สวิตช์เปิด-ปิด (Toggle)
+local Toggle = MainTab:CreateToggle({
+   Name = "Auto Spawn Lucky Block",
+   CurrentValue = false,
+   Flag = "AutoSpawnLuckyBlockFlag",
+   Callback = function(Value)
+      AutoSpawn = Value
+
+      -- ทำงานใน Thread ใหม่เมื่อเปิดใช้งาน
+      task.spawn(function()
+         while AutoSpawn do
+            -- ยิง RemoteEvent เสก Lucky Block
+            local replicatedStorage = game:GetService("ReplicatedStorage")
+            local spawnEvent = replicatedStorage:FindFirstChild("SpawnLuckyBlock")
+            
+            if spawnEvent then
+               spawnEvent:FireServer()
+            end
+            
+            -- หน่วงเวลา 0.1 วินาที (ปรับความเร็วการยิงได้ตามต้องการ)
+            task.wait(0.1)
+         end
+      end)
+   end,
+})
